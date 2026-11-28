@@ -1,5 +1,10 @@
 # Changelog
 
+## [4.31.7] - 2026-11-28
+
+### Changed
+- chore: re-slot menu under Tools/Wagenheimer
+
 ## [Unreleased]
 
 ### Changed
