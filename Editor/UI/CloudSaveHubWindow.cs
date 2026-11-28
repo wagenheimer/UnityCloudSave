@@ -67,13 +67,13 @@ namespace Wagenheimer.CloudSave.Editor.UI
         private string _testConsoleLog = "";
 
         // Main Entry point in Tools/Wagenheimer (Priority 50 places it in its own clean separated block)
-        [MenuItem("Tools/Wagenheimer/Cloud Save/Dashboard...", priority = 50)]
+        [MenuItem("Tools/Wagenheimer/Cloud Save/Dashboard...", priority = 21)]
         public static void OpenDashboard()
         {
             Open(Tab.Diagnostics);
         }
 
-        [MenuItem("Tools/Wagenheimer/Cloud Save/Cloud Tester...", priority = 51)]
+        [MenuItem("Tools/Wagenheimer/Cloud Save/Cloud Tester...", priority = 22)]
         public static void OpenTester()
         {
             Open(Tab.LiveQA);
