@@ -1,5 +1,10 @@
 # Changelog
 
+## [4.31.8] - 2026-12-10
+
+### Fixed
+- allow signing in to an existing account after a failed platform link
+
 ## [4.31.7] - 2026-11-28
 
 ### Changed
