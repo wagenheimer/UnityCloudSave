@@ -39,6 +39,10 @@ namespace Wagenheimer.CloudSave
         [SerializeField] private Color _overlayColor = new Color(0f, 0f, 0f, 0.85f);
         [SerializeField] private Color _modalBgColor = new Color(0.12f, 0.14f, 0.18f, 0.98f);
 
+        /// <summary>The player confirmed. Stop uploads here, so nothing is written back during the deletion.</summary>
+        public event Action OnDeletionStarted;
+        /// <summary>Nothing was deleted from the account's point of view; uploads may resume.</summary>
+        public event Action OnDeletionFailed;
         public event Action OnAccountDeleted;
         public event Action OnDeletionCancelled;
 
@@ -62,7 +66,18 @@ namespace Wagenheimer.CloudSave
 
         private void OnEnable()
         {
+            RefreshTexts();
             UpdateVisibility();
+        }
+
+        /// <summary>Applies the current language; the texts saved in a prefab are only placeholders.</summary>
+        public void RefreshTexts()
+        {
+            if (_deleteButtonText != null) _deleteButtonText.text = CloudSaveLocale.BtnDeleteAccount();
+            if (_titleText != null) _titleText.text = CloudSaveLocale.DeleteAccountTitle();
+            if (_warningText != null) _warningText.text = CloudSaveLocale.DeleteAccountWarning();
+            if (_confirmButtonText != null) _confirmButtonText.text = CloudSaveLocale.BtnDeleteAccount();
+            if (_cancelButtonText != null) _cancelButtonText.text = CloudSaveLocale.BtnCancel();
         }
 
         private void Update()
@@ -110,8 +125,10 @@ namespace Wagenheimer.CloudSave
 
             try
             {
-                bool success = await CloudAuth.DeleteAccountAsync();
-                if (success)
+                OnDeletionStarted?.Invoke();
+                bool success = await CloudSync.DeleteAccountAndDataAsync();
+                if (!success) OnDeletionFailed?.Invoke();
+                else
                 {
                     CloseConfirmationModal();
                     if (_deleteButton != null) _deleteButton.gameObject.SetActive(false);

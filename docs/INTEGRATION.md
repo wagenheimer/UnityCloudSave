@@ -449,6 +449,12 @@ CloudAuth.OnAccountSwitched += provider => {
 
 ---
 
+### Account deletion
+
+`AccountDeletionUI` (**GameObject → UI → Cloud Save → Account Deletion UI**) deletes all Cloud Save data and then the
+account (`CloudSync.DeleteAccountAndDataAsync`). Subscribe to `OnDeletionStarted` to stop your own uploads and sign-ins,
+otherwise the next save creates a new account; `OnDeletionFailed` lets them resume.
+
 ## 8. Localization
 
 ```csharp

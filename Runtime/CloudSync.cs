@@ -251,6 +251,26 @@ namespace Wagenheimer.CloudSave
         }
 
         /// <summary>
+        /// Account deletion as the stores require it: deletes every Cloud Save key of the player, then the
+        /// UGS account. The account is kept when the data cannot be deleted, so the player can try again.
+        /// </summary>
+        public static async Task<bool> DeleteAccountAndDataAsync()
+        {
+            if (!CloudAuth.IsSignedIn) return false;
+            try
+            {
+                await CloudSaveService.Instance.Data.Player.DeleteAllAsync(new Unity.Services.CloudSave.Models.Data.Player.DeleteAllOptions());
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning($"[CloudSync] DeleteAccountAndData failed: {e.Message}");
+                return false;
+            }
+
+            return await CloudAuth.DeleteAccountAsync();
+        }
+
+        /// <summary>
         /// Resets game progress locally via <paramref name="onClearLocalSave"/>, and updates
         /// or wipes the cloud save accordingly.
         ///
