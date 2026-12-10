@@ -16,6 +16,7 @@ docs/design/   → design docs (already implemented, not aspirational)
 - **`CloudSync`** (static) — `Configure()`, `InitAndSyncAsync()`, `SaveAsync()`. Fires `OnSyncStarted`/`OnSyncCompleted`. Delegates auth to `CloudAuth`.
 - **`CloudAuth`** (static) — `EnsureSignedInAsync()`, `LinkGooglePlayGamesAsync()`, `LinkAppleAsync()`, `LinkAppleGameCenterAsync()`. Anonymous first, upgrade to platform provider.
 - **3 UI components** (`CloudSaveUI`, `SyncStatusUI`, `CloudAuthUI`) — each a `MonoBehaviour` with a static `Create()` factory. Prefab-backed via `Resources.Load()`, procedural fallback in builds. Singletons with `DontDestroyOnLoad`.
+- **`CloudLinkWatcher`** — `Watch(isPlatformSignedIn, link, onLinked)`. Links on any platform sign-in, including late ones. Games should use it instead of linking once at startup; `Status` feeds the debug overlay, `Ids.CodeLinkWatcher` checks for it.
 - **`CloudSaveLocale`** — localization delegate (`Func<string, string>`). Null = English fallback. All UI text goes through this.
 - **`CloudSyncEvent.cs`** — enums and data classes (`CloudSyncResult`, `CloudConflictChoice`, `CloudConflictReason`, `CloudConflictData`).
 

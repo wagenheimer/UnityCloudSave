@@ -252,6 +252,21 @@ auth.Show();
 
 ## 7. Auth Upgrade (Android/iOS)
 
+### Link on any sign-in, not only at launch
+
+The player may decline the platform sign-in at launch and accept it later (achievements button, for
+instance). Call this once at startup so that sign-in is linked too:
+
+```csharp
+CloudLinkWatcher.Watch(
+    () => NativeSocial.IsAuthenticated && !isSyncing,  // your platform sign-in state
+    controller.LinkPlatformAsync,
+    result => SyncAgain());                              // the player id may have changed
+```
+
+While `CloudLinkWatcher.IsLinking` is true, hold your uploads. `CloudLinkWatcher.Status` is shown as
+**Auto Link** in the debug overlay, and the Setup window checks for this call (**Link on late sign-in**).
+
 > [!IMPORTANT]
 > `CloudAuth.Link*` does NOT perform authentication with the platform.
 > You must authenticate with GPGS / Game Center / Apple **first** and only then pass the tokens.

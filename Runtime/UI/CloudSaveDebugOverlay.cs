@@ -123,6 +123,7 @@ namespace Wagenheimer.CloudSave.UI
         private Label _providerLabel;
         private Label _authTypeLabel;
         private Label _syncStateLabel;
+        private Label _linkStateLabel;
         private Label _lastSyncTimeLabel;
         private Label _slotLabel;
 
@@ -521,6 +522,7 @@ namespace Wagenheimer.CloudSave.UI
             _slotLabel = CreateRow(card, "Cloud Slot:", "-");
             _syncStateLabel = CreateRow(card, "Last Sync:", "-");
             _lastSyncTimeLabel = CreateRow(card, "Timestamp:", "-");
+            _linkStateLabel = CreateRow(card, "Auto Link:", "-");
 
             _scrollView.Add(card);
         }
@@ -917,6 +919,8 @@ namespace Wagenheimer.CloudSave.UI
             _providerLabel.text = provider.ToString();
             _authTypeLabel.text = isAnon ? "Anonymous (Device-Bound)" : "Linked (Cross-Device)";
             _slotLabel.text = string.IsNullOrEmpty(CloudSync.DataKey) ? "default" : CloudSync.DataKey;
+
+            if (_linkStateLabel != null) _linkStateLabel.text = CloudLinkWatcher.Status;
 
             var lastResult = CloudSync.LastResult;
             if (lastResult.HasValue)

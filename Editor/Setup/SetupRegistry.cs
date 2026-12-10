@@ -32,6 +32,7 @@ namespace Wagenheimer.CloudSave.Editor.Setup
             public const string UiAuth = "ui.auth";
 
             public const string CodeAuthUpgrade = "code.authupgrade";
+            public const string CodeLinkWatcher = "code.linkwatcher";
             public const string ProviderFacebook = "provider.facebook";
             public const string ProviderAndroid = "provider.android";
             public const string ProviderApple = "provider.ios";
@@ -103,6 +104,10 @@ namespace Wagenheimer.CloudSave.Editor.Setup
                 [Ids.CodeAuthUpgrade] = new CodePresenceDetector(
                     @"Link(GooglePlayGames|AppleGameCenter|Apple|Facebook|Google)Async|RequestPlatformLink|ServerAuthCodeProvider|LinkProvider", "code.authupgrade",
                     "Account-linking code found", "For cross-device saves, link the anonymous account: CloudAuth.Link*Async(...)."),
+                [Ids.CodeLinkWatcher] = new CodePresenceDetector(
+                    @"CloudLinkWatcher\.Watch", "code.linkwatcher",
+                    "Late sign-in linking found",
+                    "A platform sign-in made after launch stays unlinked: call CloudLinkWatcher.Watch(...)."),
                 [Ids.ProviderFacebook] = new CodePresenceDetector(
                     @"FB\.Init|LinkFacebookAsync|FacebookSDK", "provider.facebook",
                     "Facebook auth code found", "Optional: Facebook login → CloudAuth.LinkFacebookAsync(accessToken)."),
@@ -294,6 +299,20 @@ namespace Wagenheimer.CloudSave.Editor.Setup
                   "Green when at least one link call is present."),
                 dependsOn: new[] { Dep(Ids.AnonymousAuth) },
                 fingerprintInputs: new[] { "code.authupgrade" }),
+
+            new StepDefinition(Ids.CodeLinkWatcher, "Link on late sign-in", StepCategory.Providers, Obligation.Recommended,
+                C("Linking the anonymous account whenever the player signs in to Play Games / Game Center, not only at launch.",
+                  "Otherwise a sign-in made from an achievements button is not linked, and uninstalling loses the save.",
+                  "Call CloudLinkWatcher.Watch(isPlatformSignedIn, controller.LinkPlatformAsync, onLinked) once at startup.",
+                  "Grep proof for a CloudLinkWatcher.Watch call.",
+                  "Green when the call is present."),
+                dependsOn: new[] { Dep(Ids.AnonymousAuth) },
+                fingerprintInputs: new[] { "code.linkwatcher" },
+                aiPrompt: "In this Unity project, make Cloud Save link the account on any platform sign-in, including one made long " +
+                          "after launch. Find where the platform sign-in state is exposed and call, once at startup: " +
+                          "CloudLinkWatcher.Watch(() => <signed in> && <no sync running>, controller.LinkPlatformAsync, result => <sync again>). " +
+                          "Hold uploads while CloudLinkWatcher.IsLinking is true. Remove any one-shot link made at startup. " +
+                          "Test: decline sign-in at launch, sign in from inside the game, and check the log says Linked or SignedInExisting."),
 
             new StepDefinition(Ids.ProviderFacebook, "Facebook login", StepCategory.Providers, Obligation.Optional,
                 C("Facebook SDK login feeding CloudAuth.LinkFacebookAsync.",
