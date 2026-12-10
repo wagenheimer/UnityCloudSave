@@ -268,7 +268,7 @@ namespace Wagenheimer.CloudSave
                 if (string.IsNullOrEmpty(code))
                     return CloudLinkResult.Fail("The platform returned an empty server auth code.");
 
-                return await LinkGooglePlayGamesAsync(code);
+                return await CloudAuth.LinkGooglePlayGamesAsync(code, _o.ServerAuthCodeProvider);
 #elif UNITY_IOS && !UNITY_EDITOR
                 var signature = await GameCenterIdentity.RequestAsync();
                 if (signature == null)

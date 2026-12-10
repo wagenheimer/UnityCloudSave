@@ -91,7 +91,11 @@ namespace Wagenheimer.CloudSave
         ///                      Re-run cloud sync to pull saves from that account.
         ///   Failed           — check Message for details.
         /// </summary>
-        public static async Task<CloudLinkResult> LinkGooglePlayGamesAsync(string serverAuthCode)
+        /// <param name="serverAuthCode">One-time code used for the link attempt.</param>
+        /// <param name="freshCodeProvider">Server auth codes are single use: when the account already
+        /// exists, the failed link has spent the first one, so this fetches another for the sign-in.</param>
+        public static async Task<CloudLinkResult> LinkGooglePlayGamesAsync(string serverAuthCode,
+            Func<Task<string>> freshCodeProvider = null)
         {
             if (string.IsNullOrEmpty(serverAuthCode))
                 return CloudLinkResult.Fail("serverAuthCode is null or empty.");
@@ -109,7 +113,11 @@ namespace Wagenheimer.CloudSave
             {
                 return await SignInWithProviderAsync(
                     CloudAuthProvider.GooglePlayGames,
-                    () => AuthenticationService.Instance.SignInWithGooglePlayGamesAsync(serverAuthCode));
+                    async () =>
+                    {
+                        var code = freshCodeProvider != null ? await freshCodeProvider() : serverAuthCode;
+                        await AuthenticationService.Instance.SignInWithGooglePlayGamesAsync(code);
+                    });
             }
             catch (Exception e)
             {
@@ -380,12 +388,17 @@ namespace Wagenheimer.CloudSave
         {
             try
             {
+                // Authentication only accepts a provider sign-in while signed out. The session token
+                // is kept, so a failure can return to the previous account.
+                AuthenticationService.Instance.SignOut();
                 await signInCall();
                 return FinalizeLink(provider, CloudLinkStatus.SignedInExisting);
             }
             catch (Exception ex)
             {
                 Debug.LogWarning($"[CloudAuth] SignIn fallback failed: {ex.Message}");
+                IsReady = false;
+                await EnsureSignedInAsync();
                 return CloudLinkResult.Fail(ex.Message);
             }
         }
