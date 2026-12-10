@@ -1,5 +1,10 @@
 # Changelog
 
+## [4.32.1] - 2026-12-10
+
+### Fixed
+- account deletion also deletes the cloud save data
+
 ## [4.32.0] - 2026-12-10
 
 ### Added
