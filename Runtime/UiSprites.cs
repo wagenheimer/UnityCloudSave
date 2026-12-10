@@ -14,7 +14,7 @@ namespace Wagenheimer.CloudSave
         static Sprite _circle;
         static Sprite _ring;
 
-        const float PixelsPerUnit = 100f;
+        internal const float PixelsPerUnit = 100f;
 
         /// <summary>Solid white rounded rectangle, 9-sliced on a border of <paramref name="radius"/> px. Tint with Image.color.</summary>
         public static Sprite RoundedRect(int radius = 24)

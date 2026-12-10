@@ -20,6 +20,8 @@ namespace Wagenheimer.CloudSave
 
         void Awake() => Apply();
         void OnEnable() => Apply();
+        void Start() => Apply(); // by now the Image is under its canvas
+        void OnTransformParentChanged() => Apply();
 #if UNITY_EDITOR
         void OnValidate() { if (isActiveAndEnabled) Apply(); }
 #endif
@@ -32,6 +34,11 @@ namespace Wagenheimer.CloudSave
                 ? CloudSaveUITheme.Current.Skin.ForShape(Shape)
                 : null;
             if (skinned != null) { img.sprite = skinned; return; }
+
+            // The generated sprites are 100 px per unit. On a canvas with another "Reference Pixels Per Unit"
+            // (1 is common in older games) the sliced corners would shrink to nothing and look square.
+            var canvas = img.canvas;
+            if (canvas != null) img.pixelsPerUnitMultiplier = canvas.referencePixelsPerUnit / UiSprites.PixelsPerUnit;
 
             img.sprite = Shape switch
             {
