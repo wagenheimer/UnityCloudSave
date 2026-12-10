@@ -1,5 +1,10 @@
 # Changelog
 
+## [4.32.0] - 2026-12-10
+
+### Added
+- link the account on any platform sign-in (CloudLinkWatcher)
+
 ## [4.31.8] - 2026-12-10
 
 ### Fixed
