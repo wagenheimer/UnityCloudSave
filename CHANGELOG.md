@@ -1,5 +1,10 @@
 # Changelog
 
+## [4.32.2] - 2026-12-10
+
+### Fixed
+- rounded corners on canvases with another Reference Pixels Per Unit
+
 ## [4.32.1] - 2026-12-10
 
 ### Fixed
