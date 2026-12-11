@@ -122,6 +122,7 @@ namespace Wagenheimer.CloudSave
         private async void OnConfirmClicked()
         {
             if (_confirmButton != null) _confirmButton.interactable = false;
+            if (_cancelButton != null) _cancelButton.interactable = false; // the deletion cannot be cancelled once started
 
             try
             {
@@ -138,6 +139,7 @@ namespace Wagenheimer.CloudSave
             finally
             {
                 if (_confirmButton != null) _confirmButton.interactable = true;
+                if (_cancelButton != null) _cancelButton.interactable = true;
             }
         }
 

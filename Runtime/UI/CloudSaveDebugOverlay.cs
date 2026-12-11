@@ -57,6 +57,7 @@ namespace Wagenheimer.CloudSave.UI
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void AutoInitialize()
         {
+            if (DebugOverlayGate.IsStripped) return;
             if (!Debug.isDebugBuild && !Application.isEditor)
                 return;
 
@@ -165,6 +166,12 @@ namespace Wagenheimer.CloudSave.UI
 
         private void Awake()
         {
+            if (DebugOverlayGate.IsStripped)
+            {
+                Destroy(this);
+                return;
+            }
+
             if (!Debug.isDebugBuild && !Application.isEditor && !enableInReleaseBuilds)
             {
                 Destroy(gameObject);
@@ -193,12 +200,25 @@ namespace Wagenheimer.CloudSave.UI
             CloudAuth.OnAccountSwitched -= HandleAccountSwitched;
         }
 
+        private bool _hiddenByGate;
+
         private void Update()
         {
+            // Shared "hide every Wagenheimer debug overlay" switch.
+            bool hidden = DebugOverlayGate.IsHidden;
+            if (_root != null && hidden != _hiddenByGate)
+            {
+                _hiddenByGate = hidden;
+                _root.style.display = hidden ? DisplayStyle.None : DisplayStyle.Flex;
+            }
+            if (hidden) return;
+
+#if ENABLE_LEGACY_INPUT_MANAGER // legacy Input throws when only the new Input System is on
             if (Input.GetKeyDown(toggleKey))
             {
                 SetOpen(!_isOpen);
             }
+#endif
 
             if (_isOpen && Time.unscaledTime - _lastRefreshTime >= RefreshInterval)
             {
@@ -304,6 +324,8 @@ namespace Wagenheimer.CloudSave.UI
             ps.referenceResolution = BaseReferenceResolution;
             ps.screenMatchMode = PanelScreenMatchMode.MatchWidthOrHeight;
             ps.match = 0.5f;
+            // Must be set before assigning the PanelSettings: player builds load no theme by default.
+            ps.themeStyleSheet = Resources.Load<ThemeStyleSheet>("Wagenheimer/CloudSaveDebugTheme");
             _uiDocument.panelSettings = ps;
         }
 
@@ -329,11 +351,6 @@ namespace Wagenheimer.CloudSave.UI
             st.paddingTop = st.paddingBottom = 8;
             st.flexDirection = FlexDirection.Row;
             st.alignItems = Align.Center;
-
-            var iconLbl = new Label("☁️");
-            iconLbl.style.fontSize = 13;
-            iconLbl.style.marginRight = 6;
-            _floatingBtn.Add(iconLbl);
 
             var textLbl = new Label("CLOUD DBG");
             textLbl.style.fontSize = 11;
@@ -392,6 +409,7 @@ namespace Wagenheimer.CloudSave.UI
             st.right = 20;
             st.top = 40;
             st.width = 470;
+            st.maxWidth = new StyleLength(new Length(94, LengthUnit.Percent));
             st.maxHeight = new StyleLength(new Length(88, LengthUnit.Percent));
             st.backgroundColor = new Color(0.07f, 0.09f, 0.13f, 0.97f);
             st.borderLeftColor = st.borderRightColor = st.borderTopColor = st.borderBottomColor = new Color(0.18f, 0.26f, 0.38f);
@@ -433,7 +451,7 @@ namespace Wagenheimer.CloudSave.UI
             titleRow.style.flexDirection = FlexDirection.Row;
             titleRow.style.alignItems = Align.Center;
 
-            var titleLbl = new Label("☁️ Cloud Save Debug");
+            var titleLbl = new Label("Cloud Save Debug");
             titleLbl.style.fontSize = 13;
             titleLbl.style.unityFontStyleAndWeight = FontStyle.Bold;
             titleLbl.style.color = new Color(0.35f, 0.78f, 1f);
@@ -451,8 +469,8 @@ namespace Wagenheimer.CloudSave.UI
             _zoomLabel.style.marginLeft = _zoomLabel.style.marginRight = 3;
             var zoomInBtn = CreateMiniButton("A+", () => SetZoom(_zoom + ZoomStep));
 
-            var maxBtn = CreateMiniButton("⛶", ToggleMaximize);
-            var closeBtn = CreateMiniButton("✕", () => SetOpen(false));
+            var maxBtn = CreateMiniButton("[ ]", ToggleMaximize);
+            var closeBtn = CreateMiniButton("X", () => SetOpen(false));
 
             ctrlRow.Add(zoomOutBtn);
             ctrlRow.Add(_zoomLabel);
@@ -548,7 +566,7 @@ namespace Wagenheimer.CloudSave.UI
             callout.style.paddingTop = callout.style.paddingBottom = 6;
             callout.style.marginBottom = 10;
 
-            var calloutTitle = new Label("💡 Game Services vs Web Logins (Dashboard Tip):");
+            var calloutTitle = new Label("Game Services vs Web Logins (Dashboard Tip):");
             calloutTitle.style.fontSize = 9.5f;
             calloutTitle.style.unityFontStyleAndWeight = FontStyle.Bold;
             calloutTitle.style.color = ColorAccentCyan;

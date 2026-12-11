@@ -147,6 +147,9 @@ namespace Wagenheimer.CloudSave
             _titleText.text = CloudSaveLocale.AuthTitle();
             _descriptionText.text = CloudSaveLocale.AuthDescription();
 
+            // OnLinked only covers links made while this dialog exists.
+            if (CloudAuth.IsLinked) _state = AuthState.Linked;
+
             switch (_state)
             {
                 case AuthState.Anonymous:

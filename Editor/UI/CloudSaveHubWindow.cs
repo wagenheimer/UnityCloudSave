@@ -1518,20 +1518,30 @@ public class MyGameSaveManager : MonoBehaviour
             testerToolbar.style.flexDirection = FlexDirection.Row;
             testerToolbar.style.flexWrap = Wrap.Wrap;
 
-            testerToolbar.Add(CloudSaveUIStyle.CreateButton("💾 Save Key to Cloud", "cs-btn-primary", async () =>
+            testerToolbar.Add(CloudSaveUIStyle.CreateButton("💾 Overwrite Cloud Save", "cs-btn-primary", async () =>
             {
                 if (!Application.isPlaying)
                 {
                     EditorUtility.DisplayDialog("Cloud Save", "Enter Play Mode to test runtime CloudSave API calls.", "OK");
                     return;
                 }
-                _testConsoleLog = $"[{DateTime.Now:HH:mm:ss}] Saving {_testKey}...";
+                // The runtime API has no per-key write: this goes to the game's real save slot.
+                if (!CloudSync.IsAvailable)
+                {
+                    _testConsoleLog = "✗ Cloud Save is not available (not signed in or not initialized).";
+                    RenderActiveTab();
+                    return;
+                }
+                if (!EditorUtility.DisplayDialog("Overwrite cloud save?",
+                        "This replaces the signed-in player's real cloud save with the test payload.", "Overwrite", "Cancel"))
+                    return;
+                _testConsoleLog = $"[{DateTime.Now:HH:mm:ss}] Saving test payload...";
                 RenderActiveTab();
                 try
                 {
                     var bytes = System.Text.Encoding.UTF8.GetBytes(_testValue);
                     await CloudSync.SaveAsync(bytes, DateTimeOffset.UtcNow.ToUnixTimeSeconds());
-                    _testConsoleLog += $"\n✔ Saved {_testKey} successfully!";
+                    _testConsoleLog += "\n✔ Save requested (check the Console for errors).";
                 }
                 catch (Exception ex)
                 {
@@ -1562,13 +1572,17 @@ public class MyGameSaveManager : MonoBehaviour
                 RenderActiveTab();
             }));
 
-            testerToolbar.Add(CloudSaveUIStyle.CreateButton("🗑️ Delete Key", "cs-btn-secondary", async () =>
+            testerToolbar.Add(CloudSaveUIStyle.CreateButton("🗑️ Delete Cloud Save", "cs-btn-secondary", async () =>
             {
                 if (!Application.isPlaying) return;
                 try
                 {
-                    await CloudSync.DeleteCloudSaveAsync();
-                    _testConsoleLog = $"✔ Deleted {_testKey} from cloud.";
+                    if (!EditorUtility.DisplayDialog("Delete cloud save?",
+                            "This deletes the signed-in player's whole cloud save, not only a test key.", "Delete", "Cancel"))
+                        return;
+                    _testConsoleLog = await CloudSync.DeleteCloudSaveAsync()
+                        ? "✔ Deleted the cloud save."
+                        : "✗ Delete failed (see the Console).";
                 }
                 catch (Exception ex)
                 {

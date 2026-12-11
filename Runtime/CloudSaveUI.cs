@@ -87,7 +87,10 @@ namespace Wagenheimer.CloudSave
             if (_loadingRoot == null)
                 BuildUI();
             else
+            {
                 UpdateCanvasSortOrder();
+                WirePrefabButtons();
+            }
 
             if (!_usingExternalCanvas)
                 DontDestroyOnLoad(gameObject);
@@ -97,6 +100,17 @@ namespace Wagenheimer.CloudSave
             CloudAuth.OnLinked          += HandleLinked;
             CloudAuth.OnAccountSwitched += HandleAccountSwitched;
             CloudSync.ConflictResolver   = ShowConflictDialogAsync;
+        }
+
+        // Listeners added in BuildUI are not serialized: a prefab instance has to wire its buttons here.
+        void WirePrefabButtons()
+        {
+            if (_conflictRoot == null) return;
+            foreach (var button in _conflictRoot.GetComponentsInChildren<Button>(true))
+            {
+                if (button.name == "BtnLocal") button.onClick.AddListener(() => ResolveConflict(CloudConflictChoice.UseLocal));
+                else if (button.name == "BtnCloud") button.onClick.AddListener(() => ResolveConflict(CloudConflictChoice.UseCloud));
+            }
         }
 
         void OnDestroy()

@@ -76,7 +76,8 @@ namespace Wagenheimer.CloudSave
             if (_o.UiCanvas != null) CloudSaveUiHost.Canvas = _o.UiCanvas;
 
             CloudSync.Configure(_o.SaveKey);
-            CloudSync.ConflictResolver = _o.ConflictResolver;
+            // Keep the resolver CloudSaveUI installed when the game does not bring its own.
+            if (_o.ConflictResolver != null) CloudSync.ConflictResolver = _o.ConflictResolver;
             if (_o.OnSyncCompleted != null) CloudSync.OnSyncCompleted += _o.OnSyncCompleted;
             CloudAuth.OnAccountSwitched += HandleAccountSwitched;
 
