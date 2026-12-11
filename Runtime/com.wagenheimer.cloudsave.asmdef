@@ -5,7 +5,8 @@
         "Unity.Services.Core",
         "Unity.Services.Authentication",
         "Unity.Services.CloudSave",
-        "Unity.TextMeshPro"
+        "Unity.TextMeshPro",
+        "Wagenheimer.DebugKit"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],
@@ -14,6 +15,12 @@
     "precompiledReferences": [],
     "autoReferenced": true,
     "defineConstraints": [],
-    "versionDefines": [],
+    "versionDefines": [
+        {
+            "name": "com.wagenheimer.debugkit",
+            "expression": "1.0.0",
+            "define": "WAGENHEIMER_DEBUGKIT"
+        }
+    ],
     "noEngineReferences": false
 }

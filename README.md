@@ -277,10 +277,11 @@ Complies with **Apple App Store Review Guideline 5.1.1(v)** and **Google Play Da
 
 ### `CloudSaveDebugOverlay`
 
-In-game diagnostic overlay built with modern UI Toolkit.
+In-game diagnostic page of the shared Wagenheimer debug overlay. It needs `com.wagenheimer.debugkit`
+(`https://github.com/wagenheimer/UnityDebugKit.git#v1.0.0`); without it the component compiles but does nothing.
 - **Automatic:** Instantiates automatically in Unity Editor and Development Builds (`RuntimeInitializeLoadType.AfterSceneLoad`).
-- **Hot-key:** Toggle with `F6` or via the floating on-screen button.
-- **Features:** Inspect real-time UGS authentication, slot payloads, last-sync timestamps, test conflict resolution, and probe Unity Dashboard Identity Providers (GPGS / Game Center).
+- **Open:** the floating **DEBUG** button, then **Cloud Save**, or the `F6` hot-key.
+- **Features:** Inspect real-time UGS authentication, cloud slot and last sync result, run sign-in / sync / delete actions, probe Unity Dashboard Identity Providers (GPGS / Game Center) and read a filtered event log.
 
 ### `CloudSaveLocale`
 

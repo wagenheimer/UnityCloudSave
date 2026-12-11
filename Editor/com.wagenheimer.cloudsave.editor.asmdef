@@ -4,7 +4,8 @@
     "references": [
         "Wagenheimer.CloudSave",
         "Unity.TextMeshPro",
-        "Wagenheimer.PackageHub.Editor"
+        "Wagenheimer.PackageHub.Editor",
+        "Wagenheimer.DebugKit"
     ],
     "includePlatforms": [
         "Editor"
@@ -15,6 +16,12 @@
     "precompiledReferences": [],
     "autoReferenced": true,
     "defineConstraints": [],
-    "versionDefines": [],
+    "versionDefines": [
+        {
+            "name": "com.wagenheimer.debugkit",
+            "expression": "1.0.0",
+            "define": "WAGENHEIMER_DEBUGKIT"
+        }
+    ],
     "noEngineReferences": false
 }

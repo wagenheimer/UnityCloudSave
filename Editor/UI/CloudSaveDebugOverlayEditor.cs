@@ -9,6 +9,10 @@ namespace Wagenheimer.CloudSave.Editor.UI
         [MenuItem("Tools/Wagenheimer/Cloud Save/Add Cloud Save Debug Overlay to Scene", priority = 36)]
         public static void AddDebugOverlayToScene()
         {
+#if !WAGENHEIMER_DEBUGKIT
+            Debug.LogWarning("[CloudSave] The debug overlay stays inactive until com.wagenheimer.debugkit is installed " +
+                             "(https://github.com/wagenheimer/UnityDebugKit.git#v1.0.0).");
+#endif
             var existing = Object.FindFirstObjectByType<CloudSaveDebugOverlay>();
             if (existing != null)
             {
