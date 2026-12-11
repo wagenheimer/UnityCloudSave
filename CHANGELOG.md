@@ -1,5 +1,10 @@
 # Changelog
 
+## [4.32.3] - 2026-12-11
+
+### Fixed
+- debug overlay theme warning, dead conflict dialog buttons and tester writing the real save without asking
+
 ## [4.32.2] - 2026-12-10
 
 ### Fixed
