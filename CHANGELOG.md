@@ -1,5 +1,10 @@
 # Changelog
 
+## [4.33.0] - 2026-12-11
+
+### Added
+- show the debug overlay through the shared Debug Kit
+
 ## [4.32.3] - 2026-12-11
 
 ### Fixed
