@@ -1,5 +1,10 @@
 # Changelog
 
+## [4.33.1] - 2026-12-12
+
+### Changed
+- docs: add Buy Me a Coffee link
+
 ## [4.33.0] - 2026-12-11
 
 ### Added
