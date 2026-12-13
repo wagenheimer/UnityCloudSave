@@ -1,5 +1,10 @@
 # Changelog
 
+## [4.33.2] - 2026-12-13
+
+### Changed
+- docs: point Buy Me a Coffee link to profile
+
 ## [4.33.1] - 2026-12-12
 
 ### Changed
